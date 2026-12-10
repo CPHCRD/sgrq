@@ -1,18 +1,19 @@
-import App from './app';
+import './vendor.js';
+import App from './app/index.js';
 
-// instantiate app when document is ready
-var app = window.app = new App();
+const app = (window.app = new App());
 
-$(document).ready(() => {
-  // launch the app
-  app.run().then(result => {
-    // result === true
-    if (!window.location.hash[0] || window.location.hash[0] !== '#') {
-      app.router.go('/');
-    }
-    app.dom.hideLoader();
-  }).catch(err => {
-    console.warn(err);
-  });
-
+$(() => {
+  app
+    .run()
+    .then(() => {
+      if (!window.location.hash || window.location.hash[0] !== '#') {
+        app.router.go('/');
+      }
+      app.dom.hideLoader();
+    })
+    .catch(err => {
+      console.error(err);
+      app.dom.showFatalError(err);
+    });
 });

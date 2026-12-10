@@ -1,0 +1,33 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Questionnaire scoring > keeps the scores of version 1.x (regression) 1`] = `
+[
+  {
+    "categories": {
+      "1": 45.4433062522077,
+      "2": 37.552141621731614,
+      "3": 64.20014520813166,
+    },
+    "score": 52.70308254473907,
+    "valid": true,
+  },
+  {
+    "categories": {
+      "1": 10.950194277640408,
+      "2": 0,
+      "3": 5.850677637947724,
+    },
+    "score": 4.956432118429682,
+    "valid": true,
+  },
+  {
+    "categories": {
+      "1": null,
+      "2": null,
+      "3": null,
+    },
+    "score": null,
+    "valid": false,
+  },
+]
+`;

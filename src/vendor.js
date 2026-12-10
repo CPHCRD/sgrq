@@ -1,10 +1,7 @@
-// Polyfills
-import 'babel-polyfill';
-window.dialogPolyfill = require('dialog-polyfill');
-// Other vendors for example jQuery or Lodash
-window.$ = require('jquery');
-import 'nedb';
-import './vendor/routie.js';
-// Styles
+// Globals the application code relies on. Imported first by src/index.js.
+import jQuery from 'jquery';
 import 'material-design-lite';
-require("!style!css!sass!./scss/style.scss");
+import './vendor/routie.js';
+import './scss/style.scss';
+
+window.$ = window.jQuery = jQuery;

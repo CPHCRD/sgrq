@@ -3,6 +3,7 @@ import Dom from './components/dom.js';
 import Questionnaire from './components/questionnaire.js';
 import Patient from './components/patient.js';
 import Database from './components/database.js';
+import Backup from './components/backup.js';
 import config from '../index.json';
 
 export default class App {
@@ -21,6 +22,7 @@ export default class App {
     this.patient = new Patient();
     this.router = new Router();
     this.dom = new Dom();
+    this.backup = new Backup(this.database, this.questionnaire, config, __APP_VERSION__);
   }
 
   run() {

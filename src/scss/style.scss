@@ -176,6 +176,10 @@
   }
 }
 
+.backup__actions .mdl-button {
+  margin: 0 10px 10px 0;
+}
+
 #questionnaire .mdl-button {
   margin-bottom: 20px;
 }
@@ -228,7 +232,7 @@
   .mdl-data-table tbody tr:not(:first-child) {
     border-top: 1px solid rgba(0, 0, 0, 0.1);
   }
-  .mdl-data-table td a, .mdl-data-table th a {
+  .mdl-data-table td a, .mdl-data-table th a, .mdl-data-table td .mdl-button {
     display: block;
     float: left;
     margin: 5px 10px 5px 0;

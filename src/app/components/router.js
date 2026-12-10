@@ -47,6 +47,10 @@ export default class Router {
             app.dom.loadPatient(id);
           });
         },
+        '/backup': function() {
+          router.changePath(this.path);
+          router.changeView(this.path);
+        },
         '/about': function() {
           router.changePath(this.path);
           router.changeView(this.path);
