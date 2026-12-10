@@ -1,3 +1,5 @@
+import { escapeHtml, routeHref } from './escape.js';
+
 export default class Dom {
   constructor() {
     this.mdlElements = {};
@@ -16,6 +18,13 @@ export default class Dom {
     if (obfuscator) {
       obfuscator.click();
     }
+  }
+
+  showFatalError(err) {
+    $('#cover').html(
+      '<p style="padding:40px;font-family:sans-serif">SGRQ could not start. Your saved data has not been changed. ' +
+      'Try reloading the page; if the problem persists, contact the maintainers.</p>'
+    );
   }
 
   hideLoader() {
@@ -55,7 +64,7 @@ export default class Dom {
 
     Object.keys(patients).forEach(patientId => {
       let patient = patients[patientId];
-      let patientName = patientId !== 'null' ? patientId : 'Unnamed Patient';
+      let patientName = escapeHtml(patientId !== 'null' ? patientId : 'Unnamed Patient');
       let patientBirth = patient.birth !== null ? this.getFormattedDate(patient.birth, app.config.site.dateFormat) : '';
       let patientGender = patient.gender;
       if (patientGender) {
@@ -70,10 +79,8 @@ export default class Dom {
         <td class="mdl-data-table__cell--non-numeric">${patientGender}</td>
         <td class="mdl-data-table__cell--non-numeric">${questionnairesNumber}</td>
         <td class="mdl-data-table__cell--non-numeric">
-          <a onClick="(function(){ app.router.go(\'/patient/${patientId}\'); })()">
-          <button class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--accent">
+          <a href="${routeHref('patient', patientId)}" class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--accent">
             view
-          </button>
           </a>
         </td>
       </tr>`;
@@ -89,8 +96,8 @@ export default class Dom {
       app.router.go('/patient');
       return;
     }
-    let patientName = patient.id || 'Unnamed Patient';
-    let patientNotes = patient.notes || 'identifier';
+    let patientName = escapeHtml(patient.id || 'Unnamed Patient');
+    let patientNotes = escapeHtml(patient.notes || 'identifier');
     let patientBirth = patient.birth ? this.getFormattedDate(patient.birth, app.config.site.dateFormat) : null;
     let patientBirthPart = patientBirth ? `
       <span class="mdl-list__item-secondary-content">
@@ -141,29 +148,25 @@ export default class Dom {
         let doc = questionnaires[docId];
         let questionnaireType = app.config.questionnaires[doc.type];
         let patientId = doc.patient.id;
-        let patientName = patientId || 'Unnamed Patient';
+        let patientName = escapeHtml(patientId || 'Unnamed Patient');
         let docDate = app.dom.getFormattedDate(doc.createdAt, app.config.site.dateFormat + ' h:i');
         let scores = doc.scores;
         let patientScore = scores.score ? scores.score.toFixed(2) : '<span class="mdl-color-text--red-500">unvalid</span>';
 
-        html += `<tr data-id="${docId}">
+        html += `<tr data-id="${escapeHtml(docId)}">
           <td class="mdl-data-table__cell--non-numeric">
-            <a onClick="(function(){ app.router.go(\'/patient/${patientId}\'); })()">${patientName}</a>
+            <a href="${routeHref('patient', String(patientId))}">${patientName}</a>
           </td>
           <td class="mdl-data-table__cell--non-numeric">${docDate}</td>
           <td class="mdl-data-table__cell--non-numeric">${questionnaireType.name}</td>
           <td class="mdl-data-table__cell--non-numeric">${patientScore}</td>
           <td class="mdl-data-table__cell--non-numeric">
-            <a onClick="(function(){ app.router.go(\'/list/${docId}\'); })()">
-            <button class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--accent">
+            <a href="${routeHref('list', docId)}" class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--accent">
               view
+            </a>
+            <button type="button" data-action="remove-questionnaire" data-id="${escapeHtml(docId)}" class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect">
+              remove
             </button>
-            </a>
-            <a onClick="(function(){ app.dom.removeQuestionnaire(\'${docId}\'); })()">
-              <button class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect">
-                remove
-              </button>
-            </a>
           </td>
         </tr>`;
       });
@@ -184,7 +187,7 @@ export default class Dom {
   removeQuestionnaire(id, el) {
     let snackTimeout = 3000;
     let deleteConfirm = true;
-    let $listRow = $('.questionnaires-list').find(`tr[data-id="${id}"]`);
+    let $listRow = $('.questionnaires-list tr').filter((i, row) => row.getAttribute('data-id') === id);
     $listRow.fadeOut();
     setTimeout(() => {
       if (deleteConfirm) {
@@ -213,8 +216,8 @@ export default class Dom {
       return;
     }
     this.$questionnairePage.find('h1').html(app.config.questionnaires[doc.type].name + ' ' + app.config.listOne.title);
-    let patientName = doc.patient.id || 'Unnamed Patient';
-    let patientNotes = doc.patient.notes || 'identifier';
+    let patientName = escapeHtml(doc.patient.id || 'Unnamed Patient');
+    let patientNotes = escapeHtml(doc.patient.notes || 'identifier');
     let patientBirth = doc.patient.birth ? this.getFormattedDate(doc.patient.birth, app.config.site.dateFormat) : null;
 
     let patientBirthPart = patientBirth ? `
@@ -315,13 +318,13 @@ export default class Dom {
         }
         let answerNumberHTML = String.fromCharCode(97 + parseInt(answer.number));
         let answerTextHTML = question.boolean ? `<span class="mdl-list__item-sub-title">${answer.text}</span>` : '';
-        let scoreHTML = answer.score == null ? '<i>--</i>' : answer.score;
+        let scoreHTML = answer.score == null ? '<i>--</i>' : escapeHtml(answer.score);
         let answerHTML = '';
 
         if (answer.score === null) {
           answerHTML = '<i>no answer</i>';
         } else if (question.boolean) {
-          answerHTML = answers[answerId];
+          answerHTML = escapeHtml(answers[answerId]);
         } else {
           answerHTML = `<i class="questionnaire__answer-number">${answerNumberHTML}.</i> ${answer.text}`;
         }
@@ -428,6 +431,8 @@ export default class Dom {
   }
 
   initComponents() {
+    // Upgrade MDL components now: the app can start before MDL's own window "load" upgrade.
+    window.componentHandler.upgradeDom();
     // init toasts
     app.dom.mdlElements.Snackbar = document.getElementById('snackbar').MaterialSnackbar;
     // questionnaires parts
@@ -527,6 +532,41 @@ export default class Dom {
 
     $('.print').click(e => {
       window.print();
+    });
+
+    $('#backup-export').click(e => {
+      e.preventDefault();
+      const count = app.backup.download();
+      app.dom.snack(`Exported ${count} questionnaire(s).`);
+    });
+
+    $('#backup-import').click(e => {
+      e.preventDefault();
+      $('#backup-import-file').val('').trigger('click');
+    });
+
+    $('#backup-import-file').change(e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        return;
+      }
+      file.text()
+        .then(text => app.backup.importText(text))
+        .then(({ added, skipped, rejected }) => {
+          let message = `Imported ${added} questionnaire(s).`;
+          if (skipped) message += ` ${skipped} already present.`;
+          if (rejected) message += ` ${rejected} invalid entr${rejected === 1 ? 'y' : 'ies'} ignored.`;
+          app.dom.snack({ message, timeout: 6000 });
+        })
+        .catch(err => {
+          console.warn(err);
+          app.dom.snack({ message: `Import failed: ${err.message}`, timeout: 6000 });
+        });
+    });
+
+    $(document).on('click', '[data-action="remove-questionnaire"]', e => {
+      e.preventDefault();
+      app.dom.removeQuestionnaire(e.currentTarget.getAttribute('data-id'));
     });
   }
 

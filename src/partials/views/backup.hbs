@@ -1,0 +1,13 @@
+<article id="backup" class="view">
+  <h1 class="mdl-typography--display-1">{{ backup.title }}</h1>
+  {{{ backup.content }}}
+  <div class="backup__actions">
+    <button id="backup-export" type="button" class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--accent">
+      <i class="material-icons">file_download</i> {{ backup.export }}
+    </button>
+    <button id="backup-import" type="button" class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect">
+      <i class="material-icons">file_upload</i> {{ backup.import }}
+    </button>
+    <input id="backup-import-file" type="file" accept="application/json,.json" hidden>
+  </div>
+</article>

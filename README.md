@@ -1,117 +1,37 @@
-![https://travis-ci.org/CPHCRD/sgrq.svg](https://travis-ci.org/CPHCRD/sgrq.svg)
-
 # SGRQ
 
-St. George’s Respiratory Questionnaire application for COPD patients
+St. George’s Respiratory Questionnaire application for COPD patients.
 
-* * *
+Use it online at **[sgrq.netlify.app](https://sgrq.netlify.app/)**. The desktop (Electron) versions are deprecated and no longer maintained.
 
+## How data is stored
 
-## Getting Started
+Questionnaires are saved only in the user's browser, in IndexedDB (database `NeDB`, store `nedbdata`, key `./SGRQ-database-v1.db`). Nothing is sent to a server.
 
-If you are interested in testing out the application you can download the latest pre-built package version for Windows, Mac and Linux on [sgrq.github.io](http://sgrq.github.io).
+The data uses the append-only line format of NeDB 1.8, which versions 1.x used. Version 2 reads and writes the same format at the same location. This means:
 
-All previous versions can be found under the [release section](https://github.com/cphcrd/sgrq/releases) of this repository.
+- users keep their data when the site is updated;
+- a rollback to version 1.x still reads everything written by version 2.
 
-If you are interested in contributing or building the application yourself follow the instructions:
+Do not change the site's domain, the storage key, or the format in [src/app/components/nedb-format.js](src/app/components/nedb-format.js): any of these makes existing data invisible to users. On first load, version 2 also saves an untouched copy of the version 1 data under `./SGRQ-database-v1.db.backup-before-v2`.
 
-### Prerequisities
+Users can export and import a JSON backup from the **Backup** page.
 
-In order to build the application you need to install a stable version of [Node.js](https://nodejs.org/en/).
+## Development
 
-If you want to clone and contribute to the project you should to install [Git](https://git-scm.com/).
-
-### Installing
-
-First clone or download this repository running in your terminal:
-
-```
-git clone https://github.com/cphcrd/sgrq.git
-```
-
-then navigate to the root folder of the project:
-
-```
-cd sgrq
-```
-
-and run:
+Requires Node.js 22 or later.
 
 ```
 npm install
+npm start          # development server
+npm test           # unit tests (Vitest)
+npm run build      # production build in dist/
+npm run preview    # serve the production build
 ```
 
-NPM will download all the required dependencies to build the project. A first build will be triggered.
+## Deployment
 
-## Running the application
-
-To test the project run in your terminal:
-
-```
-npm start
-```
-
-that will launch the a `Webpack` build process. The process will:
-
-- Serve the project on the URL [http://localhost:3000/](http://localhost:3000/)
-- Trigger a re-build of the sources on file modification.
-
-To test the project in the `Electron` environment run:
-
-```
-npm run electron
-```
-
-## Running the tests
-
-To test the project on `Phantomjs` run in your terminal:
-
-```
-npm run test
-```
-
-To test it in an `Electron` environment run:
-
-```
-npm run test:electron
-```
-
-
-## Building the application
-
-You can build only the sources running:
-
-```
-npm run build:prod
-```
-
-or build the application binaries running:
-
-```
-npm run build:electron
-```
-
-
-## Built With
-
-* [Electron](https://github.com/electron/electron)
-* [Webpack](https://github.com/webpack/webpack)
-* [Babel](https://github.com/babel/babel)
-* [Browserify](https://github.com/substack/node-browserify)
-
-
-## Contributing
-
-You can directly create a pull request for this repository. Your code will be tested by [Travis CI](https://travis-ci.org/cphcrd/sgrq).
-
-## Versioning
-
-We use [SemVer](http://semver.org/) for versioning. For the versions available, see the [tags on this repository](https://github.com/cphcrd/sgrq/tags).
-
-
-## Bug reports
-
-Please declare found bugs on the [issues section](https://github.com/cphcrd/sgrq/issues) of the repository.
+Netlify builds every push to `master` with the settings in [netlify.toml](netlify.toml). The same file sets the security headers, including the Content Security Policy.
 
 ## Authors
 
@@ -119,7 +39,7 @@ Please declare found bugs on the [issues section](https://github.com/cphcrd/sgrq
 * Jonathan Argentiero, Developer and maintainer
 * Andreas Ronit, MD
 
-See also the list of [contributors](https://github.com/cphcrd/sgrq/contributors) who participated in this project.
+See also the list of [contributors](https://github.com/cphcrd/sgrq/contributors).
 
 ## License
 
