@@ -1,3 +1,5 @@
+[![Netlify Status](https://api.netlify.com/api/v1/badges/764b0b77-af7e-434b-bff7-263f1f00865d/deploy-status)](https://app.netlify.com/sites/sgrq/deploys)
+
 # SGRQ
 
 St. George’s Respiratory Questionnaire application for COPD patients.
